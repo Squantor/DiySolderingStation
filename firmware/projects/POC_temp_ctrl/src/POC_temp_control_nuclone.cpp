@@ -87,8 +87,8 @@ auto systick_isr_lambda = []() {
 void board_init(void) {
   ticks = 0;
   // clock, power and reset enables/clears
-  syscon_peripheral.PowerPeripherals(libmcull::syscon::power_options::SysOsc | libmcull::syscon::power_options::Adc);
-  syscon_peripheral.EnablePeripheralClocks(
+  syscon_peripheral.set_poweron_peripherals(libmcull::syscon::power_options::SysOsc | libmcull::syscon::power_options::Adc);
+  syscon_peripheral.enable_peripheral_clocks(
     libmcull::syscon::peripheral_clocks_0::Swm | libmcull::syscon::peripheral_clocks_0::Iocon |
       libmcull::syscon::peripheral_clocks_0::Gpio0 | libmcull::syscon::peripheral_clocks_0::Gpio1 |
       libmcull::syscon::peripheral_clocks_0::Uart0 | libmcull::syscon::peripheral_clocks_0::Adc |
@@ -96,73 +96,73 @@ void board_init(void) {
     0);
   syscon_peripheral.SetIoconGlitchFiltDivider(libmcull::syscon::IoconGlitchFilters::Filter6, 255);
   // setup pins
-  iocon_peripheral.Setup(pin_xtal_in, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_xtal_out, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_bootload, libmcull::iocon::PullModes::Pullup);
-  iocon_peripheral.Setup(pin_debug_uart_rx, libmcull::iocon::PullModes::Pullup);
-  iocon_peripheral.Setup(pin_debug_uart_tx, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_power_detect, libmcull::iocon::PullModes::Inactive, libmcuhw::iocon::PIO::HYS);
-  iocon_peripheral.Setup(pin_mux1s0, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_mux1s1, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_mux1s2, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_mux2s0, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_mux2s1, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_mux2s2, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_zero_cross, libmcull::iocon::PullModes::Inactive,
+  iocon_peripheral.setup(pin_xtal_in, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_xtal_out, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_bootload, libmcull::iocon::PullModes::Pullup);
+  iocon_peripheral.setup(pin_debug_uart_rx, libmcull::iocon::PullModes::Pullup);
+  iocon_peripheral.setup(pin_debug_uart_tx, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_power_detect, libmcull::iocon::PullModes::Inactive, libmcuhw::iocon::PIO::HYS);
+  iocon_peripheral.setup(pin_mux1s0, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_mux1s1, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_mux1s2, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_mux2s0, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_mux2s1, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_mux2s2, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_zero_cross, libmcull::iocon::PullModes::Inactive,
                          libmcuhw::iocon::PIO::HYS | libmcuhw::iocon::PIO::IOCONCLKDIV6 | libmcuhw::iocon::PIO::CYCLES3);
-  iocon_peripheral.Setup(pin_ui_button_int, libmcull::iocon::PullModes::Inactive,
+  iocon_peripheral.setup(pin_ui_button_int, libmcull::iocon::PullModes::Inactive,
                          libmcuhw::iocon::PIO::HYS | libmcuhw::iocon::PIO::IOCONCLKDIV6 | libmcuhw::iocon::PIO::CYCLES3);
-  iocon_peripheral.Setup(pin_tc_amp, libmcull::iocon::PullModes::Inactive);
-  iocon_peripheral.Setup(pin_i2c_scl, libmcull::iocon::I2cModes::Standard);
-  iocon_peripheral.Setup(pin_i2c_sda, libmcull::iocon::I2cModes::Standard);
-  swm_periperhal.Setup(pin_xtal_in, function_xtal_in);
-  swm_periperhal.Setup(pin_xtal_out, function_xtal_out);
-  swm_periperhal.Setup(pin_debug_uart_rx, function_debug_uart_rx);
-  swm_periperhal.Setup(pin_debug_uart_tx, function_debug_uart_tx);
-  swm_periperhal.Setup(pin_tc_amp, function_adc_tc_amp);
-  swm_periperhal.Setup(pin_i2c_scl, function_i2c_scl);
-  swm_periperhal.Setup(pin_i2c_sda, function_i2c_sda);
-  gpio_peripheral.SetInput(pin_power_detect);
-  gpio_peripheral.SetInput(pin_zero_cross);
-  gpio_peripheral.SetInput(pin_ui_button_int);
-  gpio_peripheral.SetLow(pin_mux1s0);
-  gpio_peripheral.SetLow(pin_mux1s1);
-  gpio_peripheral.SetLow(pin_mux1s2);
-  gpio_peripheral.SetLow(pin_mux2s0);
-  gpio_peripheral.SetLow(pin_mux2s1);
-  gpio_peripheral.SetLow(pin_mux2s2);
-  gpio_peripheral.SetLow(pin_power_control1);
-  gpio_peripheral.SetLow(pin_power_control2);
-  gpio_peripheral.SetOutput(pin_mux1s0);
-  gpio_peripheral.SetOutput(pin_mux1s1);
-  gpio_peripheral.SetOutput(pin_mux1s2);
-  gpio_peripheral.SetOutput(pin_mux2s0);
-  gpio_peripheral.SetOutput(pin_mux2s1);
-  gpio_peripheral.SetOutput(pin_mux2s2);
-  gpio_peripheral.SetOutput(pin_power_control1);
-  gpio_peripheral.SetOutput(pin_power_control2);
+  iocon_peripheral.setup(pin_tc_amp, libmcull::iocon::PullModes::Inactive);
+  iocon_peripheral.setup(pin_i2c_scl, libmcull::iocon::I2cModes::Standard);
+  iocon_peripheral.setup(pin_i2c_sda, libmcull::iocon::I2cModes::Standard);
+  swm_periperhal.setup(pin_xtal_in, function_xtal_in);
+  swm_periperhal.setup(pin_xtal_out, function_xtal_out);
+  swm_periperhal.setup(pin_debug_uart_rx, function_debug_uart_rx);
+  swm_periperhal.setup(pin_debug_uart_tx, function_debug_uart_tx);
+  swm_periperhal.setup(pin_tc_amp, function_adc_tc_amp);
+  swm_periperhal.setup(pin_i2c_scl, function_i2c_scl);
+  swm_periperhal.setup(pin_i2c_sda, function_i2c_sda);
+  gpio_peripheral.set_input(pin_power_detect);
+  gpio_peripheral.set_input(pin_zero_cross);
+  gpio_peripheral.set_input(pin_ui_button_int);
+  gpio_peripheral.set_low(pin_mux1s0);
+  gpio_peripheral.set_low(pin_mux1s1);
+  gpio_peripheral.set_low(pin_mux1s2);
+  gpio_peripheral.set_low(pin_mux2s0);
+  gpio_peripheral.set_low(pin_mux2s1);
+  gpio_peripheral.set_low(pin_mux2s2);
+  gpio_peripheral.set_low(pin_power_control1);
+  gpio_peripheral.set_low(pin_power_control2);
+  gpio_peripheral.set_output(pin_mux1s0);
+  gpio_peripheral.set_output(pin_mux1s1);
+  gpio_peripheral.set_output(pin_mux1s2);
+  gpio_peripheral.set_output(pin_mux2s0);
+  gpio_peripheral.set_output(pin_mux2s1);
+  gpio_peripheral.set_output(pin_mux2s2);
+  gpio_peripheral.set_output(pin_power_control1);
+  gpio_peripheral.set_output(pin_power_control2);
   // setup crystal oscillator and PLL
-  syscon_peripheral.ConfigureMcuClocks<nuclone_clock_config>();
+  syscon_peripheral.configure_mcu_clocks<nuclone_clock_config>();
   // setup systick
-  systick_peripheral.Init(nuclone_clock_config.GetSystemFreq() / ticks_per_second);
-  systick_peripheral.Start(systick_isr_lambda);
+  systick_peripheral.init(nuclone_clock_config.GetSystemFreq() / ticks_per_second);
+  systick_peripheral.start(systick_isr_lambda);
   // setup UART
-  usart_peripheral.Init<uart_0_clock_config>(115200);
-  syscon_peripheral.PeripheralClockSource(libmcull::syscon::ClockSourceSelects::Uart0, libmcull::syscon::ClockSources::Main);
-  nvicPeripheral.Enable(libmcuhw::Interrupts::Uart0);
+  usart_peripheral.init<uart_0_clock_config>(115200);
+  syscon_peripheral.set_peripheral_clocksource(libmcull::syscon::ClockSourceSelects::Uart0, libmcull::syscon::ClockSources::Main);
+  nvicPeripheral.enable(libmcuhw::Interrupts::Uart0);
   // setup ADC
   // adcPeripheral.Init<diySolderClockConfig>(100000);
   // setup I2C
-  i2c_peripheral.Init<i2c_0_clock_config>(400000, 100);
-  syscon_peripheral.PeripheralClockSource(libmcull::syscon::ClockSourceSelects::I2c0, libmcull::syscon::ClockSources::Main);
-  nvicPeripheral.Enable(libmcuhw::Interrupts::I2c0);
+  i2c_peripheral.init<i2c_0_clock_config>(400000, 100);
+  syscon_peripheral.set_peripheral_clocksource(libmcull::syscon::ClockSourceSelects::I2c0, libmcull::syscon::ClockSources::Main);
+  nvicPeripheral.enable(libmcuhw::Interrupts::I2c0);
   // setup interrupt pins
-  syscon_peripheral.SetInterruptPin(pin_zero_cross, zero_cross_intpin);
-  pinint_peripheral.EnableChannel(zero_cross_intchan, libmcull::pin_int::EdgeSettings::Falling);
-  syscon_peripheral.SetInterruptPin(pin_ui_button_int, ui_button_intpin);
-  pinint_peripheral.EnableChannel(ui_button_intchan, libmcull::pin_int::EdgeSettings::Falling);
-  nvicPeripheral.Enable(libmcuhw::Interrupts::Pinint0);  // todo make a nice definition for it
-  nvicPeripheral.Enable(libmcuhw::Interrupts::Pinint1);
+  syscon_peripheral.set_interrupt_pin(pin_zero_cross, zero_cross_intpin);
+  pinint_peripheral.enable_channel(zero_cross_intchan, libmcull::pin_int::EdgeSettings::Falling);
+  syscon_peripheral.set_interrupt_pin(pin_ui_button_int, ui_button_intpin);
+  pinint_peripheral.enable_channel(ui_button_intchan, libmcull::pin_int::EdgeSettings::Falling);
+  nvicPeripheral.enable(libmcuhw::Interrupts::Pinint0);  // todo make a nice definition for it
+  nvicPeripheral.enable(libmcuhw::Interrupts::Pinint1);
   // initialize all display devices
   // short delay for display
   while (ticks < 10)
